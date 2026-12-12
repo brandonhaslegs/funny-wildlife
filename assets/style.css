@@ -32,7 +32,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* pinch to zoom still works; double-tap to zoom doesn't, so tapping quickly through photos never zooms */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
 html:has(dialog[open]) { overflow: hidden; }
 
 body {
@@ -523,13 +524,16 @@ figcaption .right { color: var(--muted); }
 .v-caption { width: 100%; display: flex; justify-content: center; }
 .v-caption figcaption { padding-top: 0; }
 
+/* arrows and count on the left, Close on the right */
 .v-controls {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.75rem 12px max(14px, env(safe-area-inset-bottom));
+  padding: 0.75rem max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
 }
+
+#v-close { margin-left: auto; }
 
 /* the viewer is always dark; its buttons are a size smaller than the rest */
 .v-controls { --pill-h: 34px; }

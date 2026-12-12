@@ -393,18 +393,6 @@ $("#v-img").addEventListener("error", () => {
   $("#v-missing").hidden = false;
 });
 
-// swipe between photos on touch screens
-let touchX = null, touchY = null;
-$("#v-stage").addEventListener("touchstart", (e) => {
-  if (e.touches.length !== 1) { touchX = null; return; }
-  touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
-}, { passive: true });
-$("#v-stage").addEventListener("touchend", (e) => {
-  if (touchX == null) return;
-  const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
-  touchX = null;
-  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
-});
 
 /* ---------- where the photo sits in the viewer ---------- */
 
