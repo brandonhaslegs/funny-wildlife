@@ -364,9 +364,11 @@ figcaption .right { color: var(--muted); }
 
 .by { color: var(--muted); margin-left: 0.4em; }
 
-/* every photo: a full-width block with the image centred at --w wide */
+/* every photo: a full-width block with the image centred at --w wide. Every photo, the overall winner
+   included, uses the same height rule, so a photo is the same size wherever it appears: room left for
+   its caption on the first screen, never below 60% of the screen, never above 1200px. */
 .card, .hero {
-  --h: 85vh;
+  --h: min(max(calc(100vh - 200px), 60vh), 1200px);
   --w: min(100%, calc(var(--r) * var(--h)), 1600px);
   width: 100%;
   margin: 0;
@@ -377,15 +379,10 @@ figcaption .right { color: var(--muted); }
 
 .card .card-link, .hero .card-link { width: var(--w); }
 
-/* overall winner: leave room for its caption on the first screen, but never below 60% of it */
-.hero {
-  --h: min(max(calc(100vh - 200px), 60vh), 1200px);
-  margin-bottom: clamp(40px, 6vw, 72px);
-}
+.hero { margin-bottom: clamp(40px, 6vw, 72px); }
 
 @supports (height: 1svh) {
-  .card { --h: 85svh; }
-  .hero { --h: min(max(calc(100svh - 200px), 60svh), 1200px); }
+  .card, .hero { --h: min(max(calc(100svh - 200px), 60svh), 1200px); }
 }
 
 .group { margin: 0 0 clamp(40px, 6vw, 72px); }
