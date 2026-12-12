@@ -520,6 +520,13 @@ yearGrid.addEventListener("click", (e) => {
   if (a) pickYear(a.dataset.year);
 });
 $("#years-all").addEventListener("click", () => pickYear("all"));
+// the logo on the year screen goes home: the newest year, from the top
+$("#years-home").addEventListener("click", (e) => {
+  e.preventDefault();
+  const latest = String(years[0].year);
+  pickYear(latest);
+  if (location.hash !== listHash(years[0].year, "all")) location.hash = listHash(years[0].year, "all");
+});
 yearGrid.addEventListener("pointerover", (e) => {
   const t = e.target.closest(".year-tile");
   if (t && e.pointerType !== "touch") startCycle(t);
