@@ -2,7 +2,7 @@
 
 A plain, ad-free gallery of every winner of the [Comedy Wildlife Photography Awards](https://www.comedywildlifephoto.com/), 2015 to now. Pick a year, filter by award, click a photo to see it full screen.
 
-Unofficial fan project. Every photo belongs to the photographer credited with it. Images load directly from comedywildlifephoto.com; this repository stores no copies.
+Unofficial fan project. Every photo belongs to the photographer credited with it. Photos are copied from comedywildlifephoto.com into `photos/` and served from here, because loading them straight from their site was unreliable. Each one keeps its original address as `orig` in `data/winners.json`.
 
 ## Run it locally
 
@@ -20,6 +20,8 @@ Then open http://localhost:8000.
 - `about.html`: the competition, credits, sources and links to the original.
 - `assets/style.css`: all styles, light and dark. All text is set in [Faculty Glyphic](https://fonts.google.com/specimen/Faculty+Glyphic) by Koto Studio (SIL Open Font License), loaded from Google Fonts.
 - `data/winners.json`: every year, entry and photo.
+- `photos/<year>/`: the photos themselves.
+- `tools/fetch-photos.py`: downloads any photo whose `src` is still a web address into `photos/<year>/` and points `src` at the copy.
 
 ## Adding a year
 
@@ -49,6 +51,8 @@ Add an object to `years` in `data/winners.json` (order doesn't matter, the newes
 - A portfolio is one entry with several `photos`; each photo can carry its own `title`.
 - `w` and `h` are the image's pixel size, from `data-size` on the official gallery page. They keep the layout from jumping while photos load.
 - `id` must be unique within the year. It's used in links like `#2026/p/jane-doe-some-title`.
+
+Then run `python3 tools/fetch-photos.py`. It downloads the new photos into `photos/<year>/`, changes each `src` to the local copy and keeps the web address as `orig`. Photos already downloaded are skipped.
 
 ## Links
 
