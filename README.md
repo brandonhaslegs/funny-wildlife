@@ -19,6 +19,7 @@ Then open http://localhost:8000.
 - `index.html`, `assets/app.js`: the gallery. No build step, no dependencies.
 - `about.html`: the competition, credits, sources and links to the original.
 - `assets/style.css`: all styles, light and dark. All text is set in [Faculty Glyphic](https://fonts.google.com/specimen/Faculty+Glyphic) by Koto Studio (SIL Open Font License), loaded from Google Fonts.
+- `assets/share.jpg`: the 1200×630 link-preview image, using “High Five” by Mark Meth-Cohn (2025 overall winner).
 - `data/winners.json`: every year, entry and photo.
 - `photos/<year>/`: the photos themselves.
 - `tools/fetch-photos.py`: downloads any photo whose `src` is still a web address into `photos/<year>/` and points `src` at the copy.
