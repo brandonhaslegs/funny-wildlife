@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Funny Wildlife</title>
+  <meta name="description" content="Every winner of the Comedy Wildlife Photography Awards, year by year. No ads, no cookies. An unofficial fan gallery.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Funny Wildlife">
+  <meta property="og:description" content="Every winner of the Comedy Wildlife Photography Awards, year by year. No ads, no cookies.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Faculty+Glyphic&amp;display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="./">Funny Wildlife</a>
+    <div class="year-pick" id="year-pick">
+      <button type="button" class="year-button" id="year-button" aria-expanded="false" aria-controls="years"><span class="visually-hidden">Year: </span><span id="year-label"></span></button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="gallery" aria-live="polite"></div>
+    <noscript><p class="note">This gallery needs JavaScript. You can see the same winners on the <a href="https://www.comedywildlifephoto.com/gallery/finalists/" target="_blank" rel="noopener">official site</a>.</p></noscript>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p class="footer-line"><span>Photos © their photographers</span><span>Unofficial, not affiliated with the competition</span><span><a href="about.html">About</a></span></p>
+  </footer>
+
+  <dialog class="years" id="years" aria-label="Choose a year">
+    <div class="site-header years-head">
+      <span class="wordmark">Funny Wildlife</span>
+      <button type="button" class="year-button" id="years-close">Close</button>
+    </div>
+    <nav class="year-grid" id="year-grid" aria-label="Year"></nav>
+    <p class="years-all"><a href="#all/overall" id="years-all">View all years</a></p>
+  </dialog>
+
+  <dialog class="viewer" id="viewer" aria-label="Photo viewer" tabindex="-1">
+    <div class="v-main">
+      <div class="v-stage" id="v-stage">
+        <div class="v-frame">
+          <div class="v-hold" aria-hidden="true"></div>
+          <img id="v-img" alt="" draggable="false">
+          <div class="v-missing" id="v-missing" hidden>This photo didn't load. <a id="v-missing-link" href="#" target="_blank" rel="noopener">See it on comedywildlifephoto.com</a></div>
+        </div>
+      </div>
+      <div class="v-bar">
+        <div class="v-caption" id="v-caption"></div>
+      </div>
+    </div>
+    <div class="v-controls">
+      <button type="button" id="v-prev" aria-label="Previous photo"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <span id="v-count" class="v-count"></span>
+      <button type="button" id="v-next" aria-label="Next photo"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button type="button" id="v-close" class="v-close">Close</button>
+    </div>
+  </dialog>
+</body>
+</html>

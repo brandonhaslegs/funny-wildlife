@@ -1,0 +1,557 @@
+:root {
+  --bg: #f6f5f1;
+  --fg: #171614;
+  --muted: #6b675f;
+  --line: #dcd8cf;
+  --slot: #e8e5de;
+  /* photo placeholder: barely off the background, pulsing between these two while loading */
+  --hold: #f0efea;
+  --hold-2: #ebe9e3;
+  --pad: clamp(12px, 2vw, 28px);
+  --gap: clamp(12px, 1.6vw, 28px);
+  --pill-h: 40px;
+  /* the only two text sizes on the site */
+  --text: 1.0625rem;
+  --huge: clamp(2.25rem, 5vw, 4rem);
+  --font: "Faculty Glyphic", "Times New Roman", Times, serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121211;
+    --fg: #ecebe7;
+    --muted: #9b978e;
+    --line: #2d2c29;
+    --slot: #1d1c1a;
+    --hold: #171716;
+    --hold-2: #1b1b19;
+  }
+}
+
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html:has(dialog[open]) { overflow: hidden; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: var(--text)/1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* one continuous thin underline; hovering changes colour, not thickness */
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-skip-ink: none; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+.wrap, .site-header {
+  width: 100%;
+  padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right));
+}
+
+/* ---------- header: one quiet line ---------- */
+
+/* logo on the left, year dropdown on the far right */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: clamp(12px, 2vw, 20px);
+}
+
+/* The header scrolls away with the page, but the year stays put: top right on a laptop, where it
+   starts out, and at the bottom in the middle on a phone, where a thumb can reach it. The year
+   screen's Close sits in the same spot, so it opens and closes from one place. */
+.year-pick,
+#years-close {
+  position: fixed;
+  z-index: 20;
+  top: clamp(12px, 2vw, 20px);
+  right: max(var(--pad), env(safe-area-inset-right));
+}
+
+/* the logo sits in a box as tall as the year's, so the two line up across the top */
+.site-header .wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--pill-h);
+}
+
+/* Close is just the word: no chevron */
+#years-close::after { content: none; }
+
+@media (max-width: 640px) {
+  .year-pick,
+  #years-close {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+  }
+
+  /* room at the end of the page so the pill never covers the last of it */
+  body { padding-bottom: 64px; }
+  dialog.years { padding-bottom: 80px; }
+}
+
+/* the year (and the year screen's Close): a liquid-glass pill, like Telegram's date pill. See-through
+   and blurred, with a faint light edge and a soft shine along its top, so it reads over any photo. */
+.site-header .year-button {
+  --glass: rgb(40 40 38 / 0.42);
+  --glass-edge: rgb(255 255 255 / 0.16);
+  --glass-shine: rgb(255 255 255 / 0.14);
+  height: var(--pill-h);
+  padding: 0 1em 0 1.05em;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  color: #f4f3ef;
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: inset 0 1px 0 var(--glass-shine), 0 6px 20px rgb(0 0 0 / 0.22);
+}
+
+#years-close { padding: 0 1.05em; }
+
+/* on the light page: the same glass, lighter, with dark text */
+@media (prefers-color-scheme: light) {
+  .site-header .year-button {
+    --glass: rgb(255 255 255 / 0.5);
+    --glass-edge: rgb(0 0 0 / 0.08);
+    --glass-shine: rgb(255 255 255 / 0.85);
+    color: var(--fg);
+    box-shadow: inset 0 1px 0 var(--glass-shine), 0 6px 20px rgb(0 0 0 / 0.1);
+  }
+}
+
+.wordmark {
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+/* every button-like control is a fully rounded pill of the same height */
+.pager a, .years-all a, .v-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  height: var(--pill-h);
+  min-width: var(--pill-h);
+  margin: 0;
+  padding: 0 1.1em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pager a:hover, .years-all a:hover { border-color: var(--muted); }
+
+.icon, .icon-wrap { display: block; flex: none; }
+
+/* the chosen one is filled */
+.years-all a[aria-current] {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
+/* year dropdown: the chosen year with a chevron; opens a small grid of years */
+
+/* the year in the header: plain text and a chevron, no pill */
+.year-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  height: var(--pill-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.year-button::after {
+  content: "";
+  width: 0.36em;
+  height: 0.36em;
+  /* the chevron is the text's own colour, so it reads as part of the year */
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-0.12em) rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.year-button[aria-expanded="true"]::after { transform: translateY(0.1em) rotate(225deg); }
+
+/* ---------- year picker: full screen, one tile per year ---------- */
+
+.years {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0 0 max(var(--pad), env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.years::backdrop { background: transparent; }
+.years[open] { animation: years-in 0.2s ease-out; }
+@keyframes years-in { from { opacity: 0; } }
+
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: var(--gap);
+  padding: clamp(24px, 4vw, 48px) max(var(--pad), env(safe-area-inset-right)) 0 max(var(--pad), env(safe-area-inset-left));
+}
+
+@media (max-width: 640px) {
+  .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* a tile: the year's overall winner, cropped to fill, with the year over it */
+.year-tile {
+  position: relative;
+  isolation: isolate;   /* its layers stay inside it, under the fixed Close pill */
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--hold);
+  color: #fff;
+  text-decoration: none;
+}
+
+.year-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  color: transparent;
+}
+
+/* on hover the year's other photos fade in one after another, then back to the winner */
+.year-tile img.cycle { z-index: 1; opacity: 0; transition: opacity 0.6s ease; }
+.year-tile img.cycle.on { opacity: 1; }
+
+.year-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0) 55%);
+  pointer-events: none;
+}
+
+.year-label {
+  position: absolute;
+  left: 0.3em;
+  bottom: 0.2em;
+  z-index: 60;
+  font-size: var(--huge);
+  line-height: 1;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.35);
+}
+
+.years-all {
+  display: flex;
+  justify-content: center;
+  margin: clamp(28px, 4vw, 48px) 0 0;
+}
+
+.year-tile[aria-current] .year-label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
+}
+
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+#gallery { padding-top: clamp(28px, 4vw, 56px); }
+
+
+/* ---------- photos ---------- */
+
+.card-link { display: block; position: relative; text-decoration: none; }
+
+.card-link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* browsers draw a photo's description inside the box until it loads; screen readers still get it */
+.card-link img, .v-frame img { color: transparent; }
+
+/* loading: a barely-there rectangle pulses behind the photo; the photo stays invisible until it has
+   fully arrived and been decoded (no white box, no top-to-bottom reveal), then fades in */
+.card-link { background: var(--hold); }
+.card-link:has(img.pending) { animation: hold-pulse 2.4s ease-in-out infinite; }
+@keyframes hold-pulse { 50% { background-color: var(--hold-2); } }
+
+.card-link img, .v-frame img { transition: opacity 0.35s ease-out; }
+.card-link img.pending, .v-frame img.pending { opacity: 0; }
+
+/* the viewer is always dark; its rectangle sits exactly where the photo will be */
+.v-hold {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--pw, 100%) / 2);
+  width: var(--pw, 100%);
+  height: var(--ph, 100%);
+  background: #141413;
+}
+.viewer.loading .v-hold { animation: v-hold-pulse 2.4s ease-in-out infinite; }
+@keyframes v-hold-pulse { 50% { background-color: #191918; } }
+
+img.broken { min-height: 120px; color: transparent; }
+
+.count {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 0.1em 0.7em;
+  color: #fff;
+  background: rgb(0 0 0 / 0.55);
+  border-radius: 999px;
+}
+
+/* caption: title and photographer left, award right. At least as wide as the photo, and allowed
+   to run past it (centred on the page) so nothing gets cut off; wraps only when the page runs out. */
+.card figcaption, .hero figcaption, .v-caption figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.15rem 1.5rem;
+  width: max-content;
+  min-width: var(--w);
+  max-width: 100%;
+  padding-top: 0.5rem;
+}
+
+figcaption .right { color: var(--muted); }
+
+.by { color: var(--muted); margin-left: 0.4em; }
+
+/* every photo: a full-width block with the image centred at --w wide */
+.card, .hero {
+  --h: 85vh;
+  --w: min(100%, calc(var(--r) * var(--h)), 1600px);
+  width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card .card-link, .hero .card-link { width: var(--w); }
+
+/* overall winner: leave room for its caption on the first screen, but never below 60% of it */
+.hero {
+  --h: min(max(calc(100vh - 200px), 60vh), 1200px);
+  margin-bottom: clamp(40px, 6vw, 72px);
+}
+
+@supports (height: 1svh) {
+  .card { --h: 85svh; }
+  .hero { --h: min(max(calc(100svh - 200px), 60svh), 1200px); }
+}
+
+.group { margin: 0 0 clamp(40px, 6vw, 72px); }
+
+/* section headings: large and centred, set apart by space alone */
+.group-title {
+  margin: 0;
+  padding: clamp(48px, 8vw, 120px) 0 clamp(32px, 5vw, 72px);
+  font-size: var(--huge);
+  font-weight: 400;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--fg);
+}
+
+.year-title a { text-decoration: none; }
+.year-title a:hover { text-decoration: underline; }
+
+/* one photo per row, centred, as large as the screen allows; nothing cropped */
+.grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(28px, 4vw, 56px);
+}
+
+/* ---------- pager + footer ---------- */
+
+/* the end of a year: previous / next year pills, centred */
+.pager {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-top: clamp(48px, 7vw, 88px);
+}
+
+/* footer: one quiet centred line, items separated by dots */
+.site-footer {
+  margin-top: clamp(28px, 4vw, 40px);
+  padding-bottom: max(clamp(28px, 4vw, 44px), env(safe-area-inset-bottom));
+  color: var(--muted);
+}
+
+.footer-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  text-align: center;
+}
+
+.footer-line > * + *::before { content: "·"; margin: 0 0.6em; }
+.footer-line a { color: var(--muted); }
+.footer-line a:hover { color: var(--fg); }
+
+/* phones: stack the items instead of wrapping a dotted line */
+@media (max-width: 640px) {
+  .footer-line { flex-direction: column; align-items: center; gap: 0.15rem; }
+  .footer-line > * + *::before { content: none; }
+}
+
+.note { color: var(--muted); padding: 2rem 0; }
+
+/* ---------- viewer ---------- */
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0c0c0b;
+  color: #ecebe7;
+  --muted: #a19d94;
+}
+
+/* photo and caption form one block, centred top to bottom */
+/* buttons pinned to the bottom; above them, photo and caption as one block, centred */
+/* one column no wider than the screen, so a long caption wraps instead of widening the viewer */
+.viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.v-main { min-height: 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+/* the viewer paints its own dark background, so it can fade in and out */
+.viewer::backdrop { background: transparent; }
+
+.v-stage { position: relative; height: var(--stage-h, 70vh); }
+
+.v-frame {
+  position: absolute;
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+}
+
+/* the image element is exactly the photo (sized by the script), centred in the frame */
+.v-frame img {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--pw, 100%) / 2);
+  width: var(--pw, 100%);
+  height: var(--ph, 100%);
+  object-fit: contain;
+  display: block;
+}
+
+.v-frame img[hidden] { display: none; }
+
+
+.v-missing { color: #a19d94; text-align: center; padding: 2rem; }
+
+.v-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.6rem max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+}
+
+/* caption centred under the photo, at least as wide as it; buttons on their own row below */
+.v-caption { width: 100%; display: flex; justify-content: center; }
+.v-caption figcaption { padding-top: 0; }
+
+.v-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 12px max(14px, env(safe-area-inset-bottom));
+}
+
+/* the viewer is always dark; its buttons are a size smaller than the rest */
+.v-controls { --pill-h: 34px; }
+.v-controls button { color: inherit; border-color: #3a3935; padding: 0 0.75em; }
+.viewer:focus { outline: none; }
+
+.v-controls button:hover:not(:disabled) { border-color: #8b877e; }
+.v-controls button:disabled { opacity: 0.3; cursor: default; }
+.v-count { color: #a19d94; min-width: 4.5em; text-align: center; }
+
+/* phones held sideways: keep the photo as large as possible */
+@media (max-height: 500px) and (orientation: landscape) {
+  .v-bar { padding-top: 0.4rem; }
+  .v-controls { padding-top: 0.5rem; }
+}
+
+/* ---------- about ---------- */
+
+/* no single word left alone on a paragraph's last line */
+p, li { text-wrap: pretty; }
+
+.prose { max-width: 40rem; padding-top: clamp(16px, 3vw, 40px); padding-bottom: 1rem; }
+.prose h1, .prose h2 {
+  font-weight: 400;
+  font-size: var(--huge);
+  line-height: 1.1;
+}
+.prose h1 { margin: clamp(32px, 5vw, 64px) 0 1.5rem; }
+.prose h2 { margin: clamp(40px, 6vw, 72px) 0 0.75rem; }
+.prose ul { padding-left: 1.2rem; }
+.prose li { margin: 0.25rem 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+  .card-link, .v-hold { animation: none !important; }
+}
