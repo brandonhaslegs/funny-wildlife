@@ -22,6 +22,11 @@ let slides = [];         // { year, entry, i } in on-screen order
 let current = -1;        // index into slides while the viewer is open
 let openedFromList = false;
 
+// marks the page as scrolled, so the year pill can dim (style.css)
+const markScrolled = () => document.documentElement.toggleAttribute("data-scrolled", window.scrollY > 0);
+addEventListener("scroll", markScrolled, { passive: true });
+markScrolled();
+
 /* ---------- helpers ---------- */
 
 function el(tag, attrs = {}, ...children) {
@@ -514,8 +519,16 @@ yearsOverlay.addEventListener("close", () => {
 });
 yearButton.addEventListener("click", openYears);
 $("#years-close").addEventListener("click", closeYears);
-yearGrid.addEventListener("click", (e) => { if (e.target.closest("a")) closeYears(); });
-$("#years-all").addEventListener("click", closeYears);
+// picking a year closes the screen; picking the one you're already on takes you back to its top
+function pickYear(key) {
+  closeYears();
+  if (view && String(view.year) === key) window.scrollTo(0, 0);
+}
+yearGrid.addEventListener("click", (e) => {
+  const a = e.target.closest("a");
+  if (a) pickYear(a.dataset.year);
+});
+$("#years-all").addEventListener("click", () => pickYear("all"));
 yearGrid.addEventListener("pointerover", (e) => {
   const t = e.target.closest(".year-tile");
   if (t && e.pointerType !== "touch") startCycle(t);

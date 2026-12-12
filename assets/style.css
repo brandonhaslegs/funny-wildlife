@@ -76,10 +76,12 @@ a:hover { text-decoration-color: currentColor; }
 }
 
 /* the logo sits in a box as tall as the year's, so the two line up across the top */
+.site-header { --year-h: 32px; }
+
 .site-header .wordmark {
   display: inline-flex;
   align-items: center;
-  min-height: var(--pill-h);
+  min-height: var(--year-h);
 }
 
 /* Close is just the word: no chevron */
@@ -100,35 +102,32 @@ a:hover { text-decoration-color: currentColor; }
   dialog.years { padding-bottom: 80px; }
 }
 
-/* the year (and the year screen's Close): a liquid-glass pill, like Telegram's date pill. See-through
-   and blurred, with a faint light edge and a soft shine along its top, so it reads over any photo. */
+/* the year (and the year screen's Close): a pill filled with the page's own colour, partly see-through,
+   so on the plain page it blends in and over a photo the picture shows faintly behind the year */
 .site-header .year-button {
-  --glass: rgb(40 40 38 / 0.42);
-  --glass-edge: rgb(255 255 255 / 0.16);
-  --glass-shine: rgb(255 255 255 / 0.14);
-  height: var(--pill-h);
-  padding: 0 1em 0 1.05em;
-  border: 1px solid var(--glass-edge);
+  height: var(--year-h);
+  padding: 0 0.75em 0 0.8em;
+  border: 0;
   border-radius: 999px;
-  color: #f4f3ef;
-  background: var(--glass);
-  backdrop-filter: blur(18px) saturate(1.6);
-  -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  box-shadow: inset 0 1px 0 var(--glass-shine), 0 6px 20px rgb(0 0 0 / 0.22);
+  color: var(--fg);
+  background: color-mix(in srgb, var(--bg) 65%, transparent);
+  /* a thin shine along the top edge, as on glass */
+  box-shadow: inset 0 1px 0 var(--pill-shine, rgb(255 255 255 / 0.14));
 }
 
-#years-close { padding: 0 1.05em; }
-
-/* on the light page: the same glass, lighter, with dark text */
 @media (prefers-color-scheme: light) {
-  .site-header .year-button {
-    --glass: rgb(255 255 255 / 0.5);
-    --glass-edge: rgb(0 0 0 / 0.08);
-    --glass-shine: rgb(255 255 255 / 0.85);
-    color: var(--fg);
-    box-shadow: inset 0 1px 0 var(--glass-shine), 0 6px 20px rgb(0 0 0 / 0.1);
-  }
+  .site-header .year-button { --pill-shine: rgb(255 255 255 / 0.85); }
 }
+
+/* once you've scrolled, the year steps back to half strength; pointing at it or tabbing to it
+   brings it right back */
+.year-pick { transition: opacity 0.2s ease; }
+html[data-scrolled] .year-pick { opacity: 0.5; }
+html[data-scrolled] .year-pick:hover,
+html[data-scrolled] .year-pick:focus-within { opacity: 1; }
+
+#years-close { padding: 0 0.8em; }
+
 
 .wordmark {
   line-height: 1.1;
@@ -268,12 +267,11 @@ a:hover { text-decoration-color: currentColor; }
 
 .year-label {
   position: absolute;
-  left: 0.3em;
-  bottom: 0.2em;
+  left: 0.75em;
+  bottom: 0.6em;
   z-index: 60;
-  font-size: var(--huge);
   line-height: 1;
-  text-shadow: 0 1px 14px rgb(0 0 0 / 0.35);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.45);
 }
 
 .years-all {
@@ -284,8 +282,8 @@ a:hover { text-decoration-color: currentColor; }
 
 .year-tile[aria-current] .year-label {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.12em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
 
 
