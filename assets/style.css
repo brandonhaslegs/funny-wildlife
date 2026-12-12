@@ -483,7 +483,24 @@ figcaption .right { color: var(--muted); }
   background: #0c0c0b;
   color: #ecebe7;
   --muted: #a19d94;
+  /* lets the bleed below reach past the box (dialogs scroll their overflow by default) */
+  overflow: visible;
 }
+
+/* Safari on iPhone draws its toolbars over the page, outside the box a fixed element covers,
+   so the page used to show through above and below the viewer. This layer carries the viewer's
+   background (fades included, through inherit) a full screen past both edges. */
+.viewer::before, .viewer::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  background: inherit;
+  pointer-events: none;
+}
+.viewer::before { bottom: 100%; }
+.viewer::after { top: 100%; }
 
 /* photo and caption form one block, centred top to bottom */
 /* buttons pinned to the bottom; above them, photo and caption as one block, centred */
