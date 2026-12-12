@@ -93,7 +93,8 @@ a:hover { text-decoration-color: currentColor; }
     top: auto;
     right: auto;
     left: 50%;
-    bottom: max(16px, env(safe-area-inset-bottom));
+    /* close to the bottom edge, still clear of an iPhone's home bar */
+    bottom: max(8px, calc(env(safe-area-inset-bottom) - 10px));
     transform: translateX(-50%);
   }
 
@@ -223,6 +224,7 @@ html[data-scrolled] .year-pick:focus-within { opacity: 1; }
 .year-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  align-items: center;
   gap: var(--gap);
   padding: clamp(24px, 4vw, 48px) max(var(--pad), env(safe-area-inset-right)) 0 max(var(--pad), env(safe-area-inset-left));
 }
@@ -231,12 +233,12 @@ html[data-scrolled] .year-pick:focus-within { opacity: 1; }
   .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* a tile: the year's overall winner, cropped to fill, with the year over it */
+/* a tile: the year's overall winner in its own shape (never cropped), with the year in the middle */
 .year-tile {
   position: relative;
   isolation: isolate;   /* its layers stay inside it, under the fixed Close pill */
   display: block;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: var(--r, 3 / 2);
   overflow: hidden;
   background: var(--hold);
   color: #fff;
@@ -248,30 +250,34 @@ html[data-scrolled] .year-pick:focus-within { opacity: 1; }
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   color: transparent;
 }
 
-/* on hover the year's other photos fade in one after another, then back to the winner */
-.year-tile img.cycle { z-index: 1; opacity: 0; transition: opacity 0.6s ease; }
+/* on hover the year's other photos fade in one after another, then back to the winner. They keep
+   their own shapes too: fitted inside the tile on the page colour, not cropped to it. */
+.year-tile img.cycle { z-index: 1; opacity: 0; transition: opacity 0.6s ease; background: var(--bg); }
 .year-tile img.cycle.on { opacity: 1; }
 
+/* a soft dark patch in the middle, behind the year, so it reads on bright photos */
 .year-tile::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 50;
-  background: linear-gradient(to top, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0) 55%);
+  background: radial-gradient(ellipse 45% 35% at 50% 50%, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0));
   pointer-events: none;
 }
 
 .year-label {
   position: absolute;
-  left: 0.75em;
-  bottom: 0.6em;
+  left: 50%;
+  top: 50%;
   z-index: 60;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
   line-height: 1;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.45);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
 }
 
 .years-all {
@@ -361,6 +367,16 @@ img.broken { min-height: 120px; color: transparent; }
 }
 
 figcaption .right { color: var(--muted); }
+
+/* phones: the caption stacks and centres under the photo: title and photographer, then the award */
+@media (max-width: 640px) {
+  .card figcaption, .hero figcaption, .v-caption figcaption {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    text-align: center;
+  }
+}
 
 .by { color: var(--muted); margin-left: 0.4em; }
 
@@ -518,7 +534,7 @@ figcaption .right { color: var(--muted); }
 /* the viewer is always dark; its buttons are a size smaller than the rest */
 .v-controls { --pill-h: 34px; }
 .v-controls button { color: inherit; border-color: #3a3935; padding: 0 0.75em; }
-.viewer:focus { outline: none; }
+.viewer:focus, .years:focus { outline: none; }
 
 .v-controls button:hover:not(:disabled) { border-color: #8b877e; }
 .v-controls button:disabled { opacity: 0.3; cursor: default; }

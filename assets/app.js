@@ -455,11 +455,13 @@ window.addEventListener("resize", () => { if (viewer.open) layoutViewer(); });
 // a year's photos, overall winner first (the first photo of each entry)
 function yearPhotos(y) {
   const order = { overall: 0, awards: 1, hc: 2 };
-  return y.entries.slice().sort((a, b) => order[groupOf(a)] - order[groupOf(b)]).map((e) => e.photos[0].src);
+  return y.entries.slice().sort((a, b) => order[groupOf(a)] - order[groupOf(b)]).map((e) => e.photos[0]);
 }
 
-function yearTile(href, label, key, srcs) {
-  const a = el("a", { href, class: "year-tile", "data-year": key });
+// a tile takes its winner photo's own shape, so nothing is cropped
+function yearTile(href, label, key, photos) {
+  const srcs = photos.map((p) => p.src);
+  const a = el("a", { href, class: "year-tile", "data-year": key, style: `--r:${(photos[0].w / photos[0].h).toFixed(4)}` });
   a.append(
     el("img", { class: "base", src: srcs[0], alt: "", loading: "lazy", decoding: "async" }),
     el("img", { class: "cycle", alt: "", "aria-hidden": "true" }),
@@ -506,6 +508,8 @@ function stopCycle(tile) {
 function openYears() {
   if (!yearGrid.children.length) buildYearGrid();
   yearsOverlay.showModal();
+  // the screen itself takes focus, so Close doesn't open with a focus ring around it
+  yearsOverlay.focus();
   yearButton.setAttribute("aria-expanded", "true");
 }
 
