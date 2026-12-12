@@ -204,7 +204,7 @@ function renderAll(filter) {
     const entries = y.entries.filter((e) => filter === "all" || groupOf(e) === filter);
     if (!entries.length) continue;
     out.push(el("section", { class: "group" },
-      el("h2", { class: "group-title year-title" }, el("a", { href: listHash(y.year, filter) }, String(y.year))),
+      el("h2", { class: "group-title year-title" }, el("a", { href: listHash(y.year, "all") }, String(y.year))),
       grid(entries.map((e) => card(y.year, e, { label: !(filter === "hc") })))));
   }
   return out;
@@ -547,7 +547,7 @@ function parseHash() {
     return { year, photo: { id: parts[2], i: Math.max(0, (Number(parts[3]) || 1) - 1) } };
   }
   const f = FILTERS.find((x) => x.slug && x.slug === parts[1]);
-  return { year, filter: f ? f.key : year === "all" ? "overall" : "all" };
+  return { year, filter: f ? f.key : "all" };
 }
 
 function findSlide(year, id, i) {

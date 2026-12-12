@@ -29,6 +29,14 @@
   }
 }
 
+/* phones: both text sizes a step smaller */
+@media (max-width: 640px) {
+  :root {
+    --text: 0.9375rem;
+    --huge: 1.75rem;
+  }
+}
+
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -63,6 +71,14 @@ a:hover { text-decoration-color: currentColor; }
   align-items: center;
   gap: 1rem;
   padding-block: clamp(12px, 2vw, 20px);
+}
+
+/* phones: the year lives at the bottom, so the logo has the top to itself, centred with room above */
+@media (max-width: 640px) {
+  .site-header {
+    justify-content: center;
+    padding-top: 32px;
+  }
 }
 
 /* The header scrolls away with the page, but the year stays put: top right on a laptop, where it

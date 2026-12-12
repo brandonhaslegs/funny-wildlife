@@ -54,7 +54,7 @@ Add an object to `years` in `data/winners.json` (order doesn't matter, the newes
 
 - `#2026`: a year
 - `#2026/categories`, `#2026/highly-commended`, `#2026/overall`: one section of a year
-- `#all`: every year's overall winner
+- `#all`: every photo from every year on one page, newest year first
 - `#2026/p/<id>`, `#2026/p/<id>/3`: one photo open full screen (the number picks a photo in a portfolio)
 
 ## Deploy
