@@ -275,16 +275,6 @@ html[data-scrolled] .year-pick:focus-within { opacity: 1; }
 .year-tile img.cycle { z-index: 1; opacity: 0; transition: opacity 0.6s ease; }
 .year-tile img.cycle.on { opacity: 1; }
 
-/* a soft dark patch in the middle, behind the year, so it reads on bright photos */
-.year-tile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 50;
-  background: radial-gradient(ellipse 45% 35% at 50% 50%, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0));
-  pointer-events: none;
-}
-
 .year-label {
   position: absolute;
   left: 50%;
@@ -292,8 +282,8 @@ html[data-scrolled] .year-pick:focus-within { opacity: 1; }
   z-index: 60;
   transform: translate(-50%, -50%);
   white-space: nowrap;
+  font-size: var(--huge);
   line-height: 1;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.5);
 }
 
 .years-all {
@@ -304,8 +294,8 @@ html[data-scrolled] .year-pick:focus-within { opacity: 1; }
 
 .year-tile[aria-current] .year-label {
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
 }
 
 
