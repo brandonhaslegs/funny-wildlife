@@ -241,7 +241,6 @@ html[data-scrolled] .year-pick:focus-within { opacity: 1; }
 .year-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  align-items: center;
   gap: var(--gap);
   padding: clamp(24px, 4vw, 48px) max(var(--pad), env(safe-area-inset-right)) 0 max(var(--pad), env(safe-area-inset-left));
 }
@@ -250,12 +249,13 @@ html[data-scrolled] .year-pick:focus-within { opacity: 1; }
   .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* a tile: the year's overall winner in its own shape (never cropped), with the year in the middle */
+/* a tile: the year's overall winner, cropped to an even 3:2 so the grid stays tidy, with the year in
+   the middle (the photos themselves are never cropped anywhere else) */
 .year-tile {
   position: relative;
   isolation: isolate;   /* its layers stay inside it, under the fixed Close pill */
   display: block;
-  aspect-ratio: var(--r, 3 / 2);
+  aspect-ratio: 3 / 2;
   overflow: hidden;
   background: var(--hold);
   color: #fff;
@@ -267,13 +267,12 @@ html[data-scrolled] .year-pick:focus-within { opacity: 1; }
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   color: transparent;
 }
 
-/* on hover the year's other photos fade in one after another, then back to the winner. They keep
-   their own shapes too: fitted inside the tile on the page colour, not cropped to it. */
-.year-tile img.cycle { z-index: 1; opacity: 0; transition: opacity 0.6s ease; background: var(--bg); }
+/* on hover the year's other photos fade in one after another, then back to the winner */
+.year-tile img.cycle { z-index: 1; opacity: 0; transition: opacity 0.6s ease; }
 .year-tile img.cycle.on { opacity: 1; }
 
 /* a soft dark patch in the middle, behind the year, so it reads on bright photos */
